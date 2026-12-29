@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last call darts</title>
+<meta name="claude:search" content="A darts and trivia game set in an Irish pub. The player times a swaying aim to throw nine darts, and where each dart lands picks a question about the Niners, baseball, pubs, bartending or a wild card. Right answers bank points and fill a pint of stout, and a cheeky last call question ends the night with a bar tab. Red, gold and black illustrated pub wall with a big dartboard. Also a pub quiz, bar trivia or bartender quiz game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#1b0d0a;color:#fff3dc;font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,.big{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+header{background:#1b0d0a;padding:12px 16px;text-align:center;border-bottom:5px solid #d9a441}
+h1{font-size:clamp(32px,6vw,46px);color:#f6cf7a}
+header p{margin:4px auto 0;max-width:62ch}
+#stage{display:block;width:100%;flex:1 1 auto;height:0;min-height:min(118vw,430px);max-height:122vw;background:#a3151c;cursor:crosshair;touch-action:manipulation}
+#stage text{font-family:Caprasimo,Georgia,serif}
+footer{background:#1b0d0a;flex:auto 0 0;padding:12px 16px 16px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:900px;width:100%;margin:auto auto 0}
+footer>div:last-child{text-align:right}
+.big{font-size:32px;color:#f6cf7a;display:block}
+button{font:800 16px/1.25 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 18px;border-radius:10px;border:0;cursor:pointer;background:#f0bb4d;color:#1b0d0a}
+button:hover{background:#ffd37a}button:disabled{cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#throw{font-size:19px;padding:14px 30px;min-height:56px}
+#throw:disabled{opacity:.5}
+dialog{border:0;border-radius:18px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff3dc;color:#23100c;box-shadow:0 14px 0 #0006}
+dialog::backdrop{background:#1b0d0a99}
+dialog :focus-visible{outline-color:#a3151c}
+dialog h2{font-size:clamp(23px,5vw,29px);line-height:1.15;margin:6px 0 16px}
+dialog p{margin:0}
+#cat{font-weight:800;color:#a3151c}
+#ans{display:grid;gap:9px}
+#ans button{background:#23100c;color:#fff3dc;text-align:left}
+#ans button:not(:disabled):hover{background:#a3151c}
+#ans button.dim{opacity:.35}#ans button.yes{background:#f0bb4d;color:#23100c;opacity:1}#ans button.no{background:#a3151c;opacity:1}
+#say{margin:14px 0!important;min-height:1.4em}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 140px}
+.quiet{background:none;color:#23100c;box-shadow:inset 0 0 0 2px #23100c}.quiet:hover{background:#23100c14}
+#last{text-align:center;background:#a3151c;color:#fff3dc}#last h2{font-size:42px;color:#f6cf7a}
+#last .row{margin-top:18px;min-height:112px;align-content:flex-start}
+#last .quiet{color:#fff3dc;box-shadow:inset 0 0 0 2px #fff3dc}
+#last #yes{transition:font-size .2s}
+#tab{border-radius:3px;background:#fffaf0}
+#tab h2{font-size:32px}
+dl{margin:16px 0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;border-block:2px dashed #23100c55;padding-block:14px}
+dd{margin:0;font-weight:800;text-align:right}
+#tab .row{margin-top:18px}
+@media(max-width:480px){footer{grid-template-columns:1fr auto;}#throw{grid-column:1/-1;grid-row:2;width:100%}}
+@media(prefers-reduced-motion:reduce){#last #yes{transition:none}}
+</style></head><body>
+<header><h1>Last call darts</h1><p id="msg" aria-live="polite">Tap to throw. The board picks your question, and a right answer banks the points.</p></header>
+<svg id="stage" role="img" aria-label="Dartboard on a red pub wall. Tap to throw a dart.">
+<defs>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="600" cy="250" r="560"><stop stop-color="#e2452f"/><stop offset="1" stop-color="#8f1018"/></radialGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#6b3018"/><stop offset="1" stop-color="#3a170d"/></linearGradient>
+<linearGradient id="stout" x2="1"><stop stop-color="#3a1a10"/><stop offset=".35" stop-color="#1a0a07"/><stop offset="1" stop-color="#0d0504"/></linearGradient>
+<clipPath id="glass"><path d="M6 0H94L82 172H18Z"/></clipPath>
+</defs>
+<rect x="-1500" width="4200" height="760" fill="url(#glow)"/>
+<g id="scene"></g>
+<g id="board" transform="translate(600 336)"></g>
+<g id="darts" transform="translate(600 336)"></g>
+<g id="aim" transform="translate(600 336)" fill="none" pointer-events="none"><circle r="17" stroke="#1b0d0a" stroke-width="8"/><circle r="17" stroke="#ffe08a" stroke-width="4"/><path d="M-28 0H-9M9 0H28M0-28V-9M0 9V28" stroke="#ffe08a" stroke-width="4"/></g>
+<g id="counter"><rect x="-1500" y="706" width="4200" height="54" fill="url(#wood)"/><rect x="-1500" y="706" width="4200" height="8" fill="#c27a3c"/></g>
+<g id="ball" transform="translate(345 666)"><ellipse cx="6" cy="42" rx="40" ry="7" fill="#1b0d0a" opacity=".5"/><circle r="40" fill="#fff3dc"/><path d="M12-38A40 40 0 1 1-30 27A44 44 0 0 0 12-38" fill="#e2c9a0" transform="rotate(200)"/><path d="M-25-31Q-4 0-25 31M25-31Q4 0 25 31" fill="none" stroke="#b3161e" stroke-width="3"/><path d="M-25-31Q-4 0-25 31M25-31Q4 0 25 31" fill="none" stroke="#b3161e" stroke-width="11" stroke-dasharray="2 6"/></g>
+<g id="pint"><ellipse cx="54" cy="176" rx="46" ry="7" fill="#1b0d0a" opacity=".5"/><path d="M6 0H94L82 172H18Z" fill="#ffe9c0" opacity=".28"/><g clip-path="url(#glass)"><g id="beer"><rect y="0" width="100" height="190" fill="url(#stout)"/><rect y="0" width="100" height="24" fill="#f7dfae"/><rect y="20" width="100" height="6" fill="#b98250"/></g></g><path d="M17 12L27 160" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/><path d="M6 0H94L82 172H18Z" fill="none" stroke="#fff3dc" stroke-width="3"/></g>
+</svg>
+<footer><div><span class="big" id="score">0</span>points banked</div><button id="throw">Throw dart</button><div><span class="big" id="left">9</span><span id="leftw">darts left</span></div></footer>
+
+<dialog id="quiz" aria-labelledby="qt"><p id="cat"></p><h2 id="qt"></h2><div id="ans"></div><p id="say" aria-live="polite"></p><div class="row"><button class="quiet" id="help">Ask a regular (one use)</button><button id="next">Next dart</button></div></dialog>
+<dialog id="last" aria-labelledby="lt"><h2 id="lt">Last call</h2><p id="lq">One more before I close your tab. Do you love me?</p><div class="row"><button id="yes">Yes</button><button class="quiet" id="no">No</button></div></dialog>
+<dialog id="tab" aria-labelledby="rank"><p>Your tab</p><h2 id="rank"></h2><p id="verdict"></p><dl id="bill"></dl><p>Payment due: one drink, made by you, for me.</p><div class="row"><button id="again">Play again</button><button class="quiet" id="copy">Copy my tab</button></div></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const C=['The Niners','Baseball','Irish pubs and darts','Behind the bar','Wild card'],LAB=['Niners','Baseball','Pub and darts','Bar','Wild card'];
+// First answer is the right one. A trailing true means every answer counts.
+const Q=[[
+['How many Super Bowls have the 49ers won?',['Five','Four','Six','Three'],'XVI, XIX, XXIII, XXIV and XXIX.'],
+['Who came down with The Catch?',['Dwight Clark','Jerry Rice','John Taylor','Freddie Solomon'],'Montana to Clark, January 1982, sorry Dallas.'],
+['How many touchdowns did Steve Young throw in Super Bowl XXIX?',['Six','Four','Five','Seven'],'Six, a Super Bowl record, against the Chargers.'],
+['Which pick was Brock Purdy in the 2022 draft?',['262nd, dead last','199th','224th','101st'],'Mr. Irrelevant. Never underestimate the last guy picked.'],
+['Which coach made the West Coast offense famous in San Francisco?',['Bill Walsh','George Seifert','Steve Mariucci','Jim Harbaugh'],'Walsh won three rings with it.'],
+['Who is the 49ers’ all-time leading rusher?',['Frank Gore','Roger Craig','Joe Perry','Christian McCaffrey'],'Over 11,000 yards for the Niners.'],
+['Where did the Niners play right before Levi’s Stadium?',['Candlestick Park','Kezar Stadium','Oracle Park','Oakland Coliseum'],'Wind, fog and five championships.'],
+['What is the 49ers’ mascot called?',['Sourdough Sam','Gold Rush Gus','Prospector Pete','Forty Frank'],'A man named after bread. Respect.'],
+['Which college did Jerry Rice play for?',['Mississippi Valley State','Jackson State','Grambling State','Alabama'],'Then the Niners took him 16th overall in 1985.']
+],[
+['How many double stitches are on a big league baseball?',['108','96','121','88'],'All sewn by hand.'],
+['How far apart are the bases?',['90 feet','80 feet','100 feet','85 feet'],'That makes a home run a 360-foot jog.'],
+['A batter gets a golden sombrero. What happened?',['Four strikeouts in a game','Four home runs in a game','He hit for the cycle','He stole home'],'Three is just a hat trick.'],
+['What does a backwards K mean on a scorecard?',['Struck out looking','Struck out swinging','Balk','Catcher’s interference'],'He just stood there.'],
+['How many career home runs did Barry Bonds hit?',['762','755','714','696'],'Aaron had 755, Ruth 714.'],
+['How far is the pitcher’s rubber from home plate?',['60 feet, 6 inches','60 feet','66 feet','58 feet, 6 inches'],'Those six inches matter.'],
+['What is a can of corn?',['An easy fly ball','A broken bat single','A slow curveball','A bad umpire'],'As easy as this question.'],
+['Who threw a perfect game in the World Series?',['Don Larsen','Sandy Koufax','Cy Young','Nolan Ryan'],'Game 5, 1956, Yankees over Dodgers.'],
+['Which number is retired across all of MLB?',['42','3','44','7'],'For Jackie Robinson.']
+],[
+['What is the highest score with three darts?',['180','170','150','200'],'Three triple 20s.'],
+['What is the highest checkout in darts?',['170','180','167','160'],'Triple 20, triple 20, bull.'],
+['Which two numbers sit beside the 20?',['1 and 5','3 and 7','12 and 18','2 and 9'],'That’s the punishment for missing.'],
+['What is the line you throw from called?',['The oche','The crease','The mark','The rail'],'Rhymes with hockey.'],
+['What does “sláinte” literally mean?',['Health','Drink','Friend','Luck'],'Raise a glass and say it like “slawn-cha”.'],
+['Your night had great craic. What did it have?',['Fun and good company','A broken window','Terrible service','Live football'],'The best pubs run on it.'],
+['Where in Dublin is Guinness brewed?',['St. James’s Gate','Temple Bar','Grafton Street','Phoenix Park'],'Arthur Guinness signed a 9,000-year lease there. That’s commitment.'],
+['What is a bodhrán?',['A frame drum','A small whiskey glass','A type of fiddle','A potato pancake'],'The heartbeat of a trad session.'],
+['What does Guinness say a perfect pour takes?',['119.5 seconds','60 seconds','90.5 seconds','200 seconds'],'Good things settle first.']
+],[
+['What goes in a Negroni?',['Gin, Campari, sweet vermouth','Gin, Aperol, dry vermouth','Bourbon, Campari, sweet vermouth','Vodka, Campari, soda'],'Equal parts, one orange peel.'],
+['Which San Francisco bar made Irish coffee famous in the US?',['The Buena Vista','Tosca Cafe','Vesuvio','The Saloon'],'Since 1952. They still line the glasses up on the bar.'],
+['The kitchen just 86’d the wings. What now?',['There are none left','They’re on special','Table 86 ordered them','They’re extra hot'],'Tragic, honestly.'],
+['What makes a martini dirty?',['Olive brine','Black pepper','Dark rum','No strainer'],'Extra olives never hurt.'],
+['What puts the kick in a Moscow mule?',['Ginger beer','Tonic','Hot sauce','Root beer'],'Vodka, lime, ginger beer, copper mug.'],
+['Someone orders whiskey neat. What do you add?',['Nothing','One big ice cube','A splash of soda','A lemon twist'],'The easiest tip of the night.'],
+['Which whiskey goes in a classic Manhattan?',['Rye','Irish','Peated Scotch','Japanese'],'Rye, sweet vermouth, bitters, cherry.'],
+['What is a jigger for?',['Measuring','Straining','Muddling','Opening bottles'],'Or a very confident free pour.'],
+['Which spirit is the base of a daiquiri?',['Rum','Tequila','Vodka','Gin'],'Rum, lime, sugar. No blender required.']
+],[
+['I walk into your bar. What do you do?',['Drop everything and make my drink','Ask for my ID','Hide in the walk-in','Point me to the other bartender'],'And make it a strong one.'],
+['Be honest. How’s Jr. doing these days?',['Says hi','Warming up in the bullpen','On the injured list','Asking about you'],'Tell Jr. I said hi.',true],
+['I just beat you at darts. How did that happen?',['Pure talent','The floor is slanted','You let me win','Beginner’s luck'],'And I’d do it again.'],
+['What’s on my tab tonight?',['Nothing, it’s on the house','Full price','Full price plus tax','A minimum card charge'],'Correct. Forever.'],
+['Someone snaps their fingers at you from across the bar.',['Suddenly go deaf','Serve everyone else first','Snap back','Polish one glass for ten minutes'],'All correct. House rules.',true],
+['“Surprise me,” says the customer. What do they get?',['Whatever’s closest','A water','The bottle nobody orders','The thing you’ve wanted to try'],'They did ask.',true],
+['It’s 1:58 a.m. and twelve people walk in. What do you do?',['Turn the lights all the way up','Point at the clock','Question your career','Pour one for yourself'],'There are no wrong answers at 1:58.',true],
+['Worst order on a slammed Friday?',['Six mojitos','Eight split checks','A Ramos gin fizz','“What do you have on tap?”'],'Every one of them hurts.',true],
+['Who has made the most three-pointers in NBA history?',['Stephen Curry','Ray Allen','James Harden','Klay Thompson'],'He passed Ray Allen in December 2021.'],
+['What is the official color of the Golden Gate Bridge?',['International Orange','Golden Gate Red','Sunset Copper','Bay Crimson'],'Not gold, not red.'],
+['Which city is the bar in Cheers in?',['Boston','Chicago','Philadelphia','New York'],'Where everybody knows your name.'],
+['Finish the Field of Dreams line: “If you build it…”',['he will come','they will come','we will win','the corn will grow'],'It’s “he”. Almost everyone gets it wrong.'],
+['In standard eight-ball, what happens if you sink the 8 early?',['You lose','You shoot again','It gets re-spotted','You lose a turn'],'And you buy the next round.']
+]];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,svg=$('stage');
+const P=(r,d)=>{const a=(d-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)};
+const W=(a,b,d,e,f)=>`<path d="M${P(b,d)}A${b} ${b} 0 0 1 ${P(b,e)}L${P(a,e)}A${a} ${a} 0 0 0 ${P(a,d)}Z" fill="${f}"/>`;
+// board
+let b='<ellipse cx="10" cy="22" rx="278" ry="276" fill="#4d070c" opacity=".55"/><circle r="272" fill="#3a170d"/><circle r="272" fill="none" stroke="#c27a3c" stroke-width="5"/><circle r="232" fill="#14100e"/>';
+N.forEach((n,i)=>{const d=i*18-9,e=d+18,k=i%2;b+=W(18,200,d,e,k?'#f4e3bd':'#1d1714')+W(116,130,d,e,k?'#1c7a4a':'#d3222a')+W(186,200,d,e,k?'#1c7a4a':'#d3222a');
+const [x,y]=P(215,i*18).split(' ');b+=`<text x="${x}" y="${+y+7}" text-anchor="middle" font-size="20" fill="#fff3dc">${n}</text>`});
+b+='<g stroke="#c9c2b4" stroke-width="1.2" fill="none">'+N.map((_,i)=>`<path d="M${P(18,i*18-9)}L${P(200,i*18-9)}"/>`).join('')+'<circle r="116"/><circle r="130"/><circle r="186"/><circle r="200"/></g><circle r="19" fill="#1c7a4a" stroke="#c9c2b4"/><circle r="9" fill="#d3222a" stroke="#c9c2b4"/>';
+LAB.forEach((l,i)=>{const m=i*72+27,low=m>90&&m<270,r=low?259:244;b+=`<path id="a${i}" fill="none" d="${low?`M${P(r,m+34)}A${r} ${r} 0 0 0 ${P(r,m-34)}`:`M${P(r,m-34)}A${r} ${r} 0 0 1 ${P(r,m+34)}`}"/><text font-size="23" fill="#f6cf7a" text-anchor="middle"><textPath href="#a${i}" startOffset="50%">${l}</textPath></text><path d="M${P(234,i*72-9)}L${P(270,i*72-9)}" stroke="#c27a3c" stroke-width="4"/>`});
+$('board').innerHTML=b;
+// scenery
+let s='';for(let x=-1480;x<2700;x+=110)s+=`<rect x="${x}" y="560" width="102" height="160" fill="#54210f"/><rect x="${x+14}" y="576" width="74" height="140" rx="3" fill="#6b3018"/><path d="M${x+14} 716V576H${x+88}" fill="none" stroke="#91502a" stroke-width="3"/>`;
+s+='<rect x="-1500" y="544" width="4200" height="16" fill="#91502a"/><rect x="-1500" y="560" width="4200" height="6" fill="#2a100a"/>';
+const bot=(x,y,h,c,l)=>`<g transform="translate(${x} ${y})"><path d="M-9 ${-h}H9V${-h+38}Q21 ${-h+50} 21 ${-h+68}V0H-21V${-h+68}Q-21 ${-h+50}-9 ${-h+38}Z" fill="${c}"/><path d="M4 ${-h}H9V${-h+38}Q21 ${-h+50} 21 ${-h+68}V0H9V${-h+60}Q4 ${-h+50} 4 ${-h+38}Z" fill="#000" opacity=".28"/><rect x="-21" y="${-h*.48}" width="42" height="${h*.3}" fill="${l}"/><rect x="-10" y="${-h-8}" width="20" height="14" rx="2" fill="#1b0d0a"/><path d="M-15 ${-h+72}V-8" stroke="#fff" stroke-width="3" opacity=".4"/></g>`;
+const shelf=(x,y,w)=>`<rect x="${x}" y="${y+14}" width="${w}" height="14" fill="#4d070c" opacity=".6"/><rect x="${x}" y="${y}" width="${w}" height="16" fill="#6b3018"/><rect x="${x}" y="${y}" width="${w}" height="4" fill="#c27a3c"/>`;
+const cols=['#c4701e','#1f5136','#e3a438','#5b2413','#d9d3bd','#8a3a14'];
+for(const [x0,y] of [[-1290,250],[-1290,470],[-190,250],[-190,470],[930,470],[1330,250],[1330,470],[1880,250],[1880,470]]){const w=x0==930?330:430;s+=shelf(x0,y,w);for(let i=0;i<w/54-1;i++)s+=bot(x0+38+i*54,y,[142,164,128,152,136,158][(i+(y>300?2:0))%6],cols[(i*5+y/10+x0/10+600)%6|0],i%2?'#fff3dc':'#f0bb4d')}
+// football pennant and crossed bats
+s+='<g transform="translate(930 90) rotate(6)"><path d="M8 10L318 96L8 178Z" fill="#4d070c" opacity=".5"/><path d="M0 0L312 84L0 168Z" fill="#f0bb4d"/><path d="M0 0H20V168H0Z" fill="#fff3dc"/><text x="34" y="100" font-size="44" fill="#a3151c">Go Niners</text></g>';
+const bat='<path d="M-7 150L-5 60Q-15 0-14-90Q-13-112 0-112Q13-112 14-90Q15 0 5 60L7 150Q0 158-7 150Z" fill="#d9984f"/><path d="M4-110Q13-108 14-90Q15 0 5 60L7 150L2 153Q0 40 4-110Z" fill="#a8652b"/><path d="M-6 90H6L7 140H-7Z" fill="#1b0d0a"/>';
+s+=`<g transform="translate(-430 250) scale(1.2)"><g transform="rotate(38)">${bat}</g><g transform="rotate(-38)">${bat}</g></g>`;
+// lamp
+s+='<path d="M510 60L250 560H950L690 60Z" fill="#ffd37a" opacity=".13"/><path d="M596 0H604V24H596Z" fill="#1b0d0a"/><path d="M560 24H640L692 56H508Z" fill="#d9a441"/><path d="M604 24H640L692 56H622Z" fill="#a87420"/>';
+$('scene').innerHTML=s;
+function fit(){const r=svg.getBoundingClientRect(),w=r.width/r.height*760;svg.setAttribute('viewBox',w<590?`305 ${380-295*r.height/r.width} 590 ${590*r.height/r.width}`:`${600-w/2} 0 ${w} 760`);const h=Math.max(w,590)/2;$('pint').setAttribute('transform',`translate(${Math.min(910,600+h-112)} 536)`);$('ball').setAttribute('transform',`translate(${Math.max(250,600-h+52)} 666)`)}
+const ro=new ResizeObserver(fit);ro.observe(svg);
+
+const fresh=()=>({n:0,score:0,right:0,help:1,nos:0,used:[[],[],[],[],[]],darts:[],q:null,phase:'aim'});
+let S=fresh(),pos=[0,0],t=Math.random()*20,lastT=0,busy=false;
+const tip='<path d="M0 0L26 26" stroke="#e8e2d4" stroke-width="4"/><path d="M22 22L50 50" stroke="#d9a441" stroke-width="10" stroke-linecap="round"/><path d="M50 50L78 78" stroke="#1b0d0a" stroke-width="4"/><path d="M62 62L66 40L88 62L92 92L62 88L40 66Z" fill="#fff3dc" stroke="#a3151c" stroke-width="4"/>';
+function draw(){
+ $('score').textContent=S.score;$('left').textContent=9-S.n;$('leftw').textContent=9-S.n==1?'dart left':'darts left';
+ $('beer').style.transform=`translateY(${172-S.right/9*160}px)`;
+ $('darts').innerHTML=S.darts.map(d=>`<g transform="translate(${d[0]} ${d[1]})"><path d="M4 8L84 104" stroke="#000" stroke-width="7" opacity=".28"/><g>${tip}</g></g>`).join('');
+ $('aim').style.display=S.phase=='aim'&&!busy&&!calm?'':'none';$('throw').disabled=S.phase!='aim'||busy}
+if(!calm)$('beer').style.transition='transform .9s';
+function hit(x,y){const r=Math.hypot(x,y);if(r>200)return{cat:4,pts:5,name:'You hit the wall'};
+ if(r<=9)return{cat:4,pts:50,name:'Bullseye'};if(r<=19)return{cat:4,pts:25,name:'Outer bull'};
+ const i=Math.floor(((Math.atan2(y,x)*180/Math.PI+90+9+360)%360)/18),m=r>=186?2:r>=116&&r<=130?3:1;
+ return{cat:Math.floor(i/4),pts:N[i]*m,name:['','Single ','Double ','Triple '][m]+N[i]}}
+function toss(x,y){if(busy||S.phase!='aim')return;busy=true;
+ if(S.n%3==0)S.darts=[];S.darts.push([Math.round(x),Math.round(y)]);S.n++;
+ const h=hit(x,y);let left=Q[h.cat].map((_,i)=>i).filter(i=>!S.used[h.cat].includes(i));if(!left.length){S.used[h.cat]=[];left=Q[h.cat].map((_,i)=>i)}
+ const i=h.cat==4&&left[0]<4?left[0]:left[Math.random()*left.length|0]; // the first four wild cards come in order, before the rest
+ S.used[h.cat].push(i);
+ const o=[0,1,2,3];for(let k=3;k;k--){const j=Math.random()*(k+1)|0;[o[k],o[j]]=[o[j],o[k]]}
+ S.q={...h,i,o,cut:[],pick:null};S.phase='quiz';draw();
+ $('msg').textContent=h.name+(h.name.startsWith('You')?'. That gets you a wild card for 5.':' for '+h.pts+'.');
+ if(!calm)$('darts').lastElementChild.lastElementChild.animate([{transform:'translate(160px,300px) scale(3.4)',opacity:.6},{transform:'none',opacity:1}],{duration:190,easing:'ease-in'});
+ setTimeout(()=>{busy=false;show()},calm?300:950)}
+const ok=(q,k)=>k===0||!!Q[q.cat][q.i][3];
+function show(){draw();
+ for(const d of ['quiz','last','tab'])if($(d).open&&d!=S.phase)$(d).close();
+ if(S.phase=='quiz')quiz();if(S.phase=='tab')bill();
+ if(S.phase!='aim'&&!$(S.phase).open)$(S.phase).showModal()}
+function quiz(){const q=S.q,d=Q[q.cat][q.i],done=q.pick!==null;
+ $('cat').textContent=`${C[q.cat]}, for ${q.pts} point${q.pts==1?'':'s'}`;$('qt').textContent=d[0];
+ $('ans').innerHTML=q.o.map(k=>`<button data-k="${k}" class="${done?(ok(q,k)&&(k===0||k===q.pick)?(d[3]&&k!==q.pick?'dim':'yes'):k===q.pick?'no':'dim'):q.cut.includes(k)?'dim':''}" ${done||q.cut.includes(k)?'disabled':''}></button>`).join('');
+ [...$('ans').children].forEach(e=>e.textContent=d[1][e.dataset.k]);
+ $('say').textContent=done?(ok(q,q.pick)?`Banked ${q.pts}. `:'Nope, no points. ')+d[2]:q.cut.length?'The guy at the end of the bar says it’s not those two.':'';
+ $('help').hidden=done||!S.help;$('next').hidden=!done;$('next').textContent=S.n>8?'Finish up':'Next dart'}
+$('ans').onclick=e=>{const b=e.target.closest('button');if(!b||S.q.pick!==null)return;const q=S.q;q.pick=+b.dataset.k;if(ok(q,q.pick)){S.score+=q.pts;S.right++}draw();quiz();$('next').focus()};
+$('help').onclick=()=>{S.help=0;S.q.cut=S.q.o.filter(k=>k).slice(0,2);quiz();$('ans').querySelector('button:not(:disabled)').focus()};
+$('next').onclick=()=>{S.q=null;S.phase=S.n>8?'last':'aim';if(S.phase=='last')love();else $('msg').textContent=S.n%3?'Line it up. Tap to throw.':S.n==3?'Round two. You’ve had a pint, so your hand moves faster.':'Last round. Good luck keeping that arm steady.';show();if(S.phase=='aim')$('throw').focus()};
+const NO=['No','Misclick?','Try again','You sure?','Bar’s closing','Fine, yes'],LQ=['One more before I close your tab. Do you love me?','Funny. The button must have slipped. Do you love me?','That’s strike two. Do you love me?','Strike three. You know the rules. Do you love me?','I can do this all night. Do you love me?','Look, now they both say yes. Do you love me?'];
+function love(){const n=Math.min(S.nos,5);$('no').textContent=NO[n];$('lq').textContent=LQ[n];$('yes').textContent=n>2?'Yes, obviously':'Yes';$('yes').style.fontSize=16+n*4+'px';$('no').parentNode.style.flexDirection=n%2?'row-reverse':'row'}
+const end=()=>{S.phase='tab';try{const b=+localStorage.blmBest||0;S.old=b;if(S.score>b)localStorage.blmBest=S.score}catch{}show()};
+$('yes').onclick=end;$('no').onclick=()=>{if(S.nos>=5)return end();S.nos++;love()};
+const RK=[[9,'Hall of Famer','Perfect game. I might actually be impressed.'],[7,'Starting quarterback','You know your stuff. The regulars are taking notes.'],[5,'Solid regular','You’ve earned your own stool.'],[3,'Bench player','Some of those hurt to watch.'],[0,'Cut off','No more darts for you. Drink some water.']];
+function rows(){return[['Points',S.score],['Right answers',S.right+' of 9'],...(S.old>0?[[S.score>S.old?'Old best, beaten':'Best to beat',S.old]]:[]),['Times you tried to say no',S.nos],['Loves me','Yes, on the record'],['Jr.','Says hi']]}
+function bill(){const r=RK.find(r=>S.right>=r[0]);$('rank').textContent=r[1];$('verdict').textContent=r[2];$('bill').innerHTML=rows().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('copy').textContent='Copy my tab'}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('Last call darts: '+$('rank').textContent+'\n'+rows().map(r=>r.join(': ')).join('\n'));$('copy').textContent='Copied, now send it'}catch{$('copy').textContent='Couldn’t copy, screenshot it'}};
+$('again').onclick=()=>{S=fresh();$('msg').textContent='Fresh pint, fresh darts. Tap to throw.';show();$('throw').focus()};
+for(const d of ['quiz','last','tab'])$(d).addEventListener('cancel',e=>e.preventDefault());
+const wob=()=>(Math.random()-.5)*50;
+$('throw').onclick=()=>calm?toss((Math.random()-.5)*320,(Math.random()-.5)*320):toss(...pos);
+svg.onclick=e=>{if(!calm)return toss(...pos);const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());toss(p.x-600+wob(),p.y-336+wob())};
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(S.phase=='aim'&&!busy){t+=dt*(1+Math.floor(S.n/3)*.4);pos=[172*Math.sin(t*1.7)+18*Math.sin(t*4.1),172*Math.sin(t*2.3+1)+18*Math.cos(t*3.7)];$('aim').setAttribute('transform',`translate(${600+pos[0]} ${336+pos[1]})`)}
+ requestAnimationFrame(tick)}
+function start(d){if(d&&d.S)S=d.S;if(S.phase=='last')love();show();if(!calm)requestAnimationFrame(tick)}
+const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>

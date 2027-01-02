@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday pint</title>
+<meta name="claude:search" content="An interactive birthday card for a head bartender, set in an illustrated red and gold Irish pub. Hold the button to pour a pint of stout, light the candle in the foam, then blow it out; each step chalks another line of the birthday message on the pub board, ending with confetti and a dart. Also a birthday e-card or animated greeting card.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat+Brush&family=Figtree:wght@800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#3a170d;overflow:hidden;position:relative}
+svg{display:block;width:100%;height:100%}
+h1,#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#go{position:absolute;left:50%;bottom:max(20px,3vh);transform:translateX(-50%);min-width:min(300px,calc(100% - 32px));min-height:60px;padding:14px 28px;border:0;border-radius:12px;background:#f0bb4d;color:#1b0d0a;font:800 19px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 0 #a87420}
+#go:hover{background:#ffd37a}#go:active{transform:translate(-50%,4px);box-shadow:0 1px 0 #a87420}
+#go:disabled{opacity:.55;cursor:default}
+#go:focus-visible{outline:3px solid #fff;outline-offset:4px}
+text{font-family:"Caveat Brush",Caprasimo,cursive;text-anchor:middle;fill:#fff3dc}
+.t{font-family:Caprasimo,Georgia,serif}
+.line{opacity:0;transition:opacity .9s}.on{opacity:1}
+#pint{transition:transform .8s ease-in-out}
+#handle{transition:transform .2s;transform-origin:600px 442px}
+#candle,#flame,#tag{opacity:0}#candle.on,#flame.on,#tag.on{opacity:1}
+#candle{transition:opacity .4s}
+#flame path{transform-origin:50px 0;animation:f .5s infinite alternate ease-in-out}
+@keyframes f{to{transform:scale(.88,1.1) skewX(4deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>Happy birthday</h1><p id="live" aria-live="polite"></p>
+<svg id="s" role="img" aria-label="A pub bar with a beer tap, an empty pint glass and a chalkboard">
+<defs>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="600" cy="330" r="700"><stop stop-color="#e2452f"/><stop offset="1" stop-color="#8f1018"/></radialGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#6b3018"/><stop offset="1" stop-color="#3a170d"/></linearGradient>
+<linearGradient id="stout" x2="1"><stop stop-color="#3a1a10"/><stop offset=".35" stop-color="#1a0a07"/><stop offset="1" stop-color="#0d0504"/></linearGradient>
+<linearGradient id="brass" x2="1"><stop stop-color="#ffe3a0"/><stop offset=".45" stop-color="#d9a441"/><stop offset="1" stop-color="#8f5f19"/></linearGradient>
+<clipPath id="glass"><path d="M-55 0H55L41 205H-41Z"/></clipPath>
+</defs>
+<rect x="-2000" y="-1000" width="5200" height="1800" fill="url(#glow)"/>
+<g id="scene"></g>
+<g id="flags"></g>
+<rect x="338" y="82" width="540" height="270" rx="6" fill="#4d070c" opacity=".55"/>
+<rect x="328" y="70" width="544" height="270" rx="6" fill="#91502a"/><path d="M328 340V76Q328 70 334 70H866L852 88H346V322Z" fill="#c27a3c"/>
+<rect x="346" y="88" width="508" height="234" fill="#211c1a"/><path d="M360 300Q560 210 840 262M380 130Q600 170 830 110" stroke="#fff" stroke-width="26" opacity=".03" fill="none"/>
+<g id="ask" class="line on"><text x="600" y="190" font-size="46">This one’s on the house.</text><text x="600" y="244" font-size="36">Pour yourself a pint.</text></g>
+<text id="l0" class="line t" x="600" y="160" font-size="58" style="fill:#f6cf7a">Happy birthday!</text>
+<text id="l1" class="line" x="600" y="212" font-size="38">Wishing you the best this year,</text>
+<g id="l2" class="line"><text x="600" y="258" font-size="38">and you’re gonna kill it</text><text x="600" y="300" font-size="38">as head bartender.</text></g>
+<g id="tag"><g transform="translate(-163 0) rotate(-3 600 366)"><path d="M494 346H716V396H494Z" fill="#4d070c" opacity=".5"/><rect x="488" y="338" width="224" height="50" rx="4" fill="url(#brass)"/><text class="t" x="600" y="372" font-size="25" style="fill:#3a170d">Head bartender</text></g></g>
+<g id="bar"><rect x="-2000" y="745" width="5200" height="1400" fill="url(#wood)"/><rect x="-2000" y="745" width="5200" height="12" fill="#c27a3c"/><rect x="-2000" y="757" width="5200" height="26" fill="#91502a"/><rect x="-2000" y="783" width="5200" height="7" fill="#2a100a"/></g>
+<g id="tap"><ellipse cx="738" cy="748" rx="62" ry="8" fill="#1b0d0a" opacity=".5"/>
+<rect x="590" y="442" width="140" height="26" rx="8" fill="#d9a441"/><rect x="594" y="445" width="130" height="7" rx="3" fill="#ffe3a0"/>
+<path d="M706 745V458Q706 420 738 420Q770 420 770 458V745Z" fill="url(#brass)"/><rect x="690" y="726" width="96" height="20" rx="4" fill="url(#brass)"/><circle cx="738" cy="540" r="36" fill="#a3151c" stroke="#ffe3a0" stroke-width="5"/><path d="M738 516L744 532H761L747 542L752 559L738 549L724 559L729 542L715 532H732Z" fill="#f6cf7a"/>
+<path d="M588 466H612L608 512H592Z" fill="url(#brass)"/></g>
+<g id="handle"><rect x="595" y="420" width="10" height="28" fill="#d9a441"/><path d="M588 426L584 408H616L612 426Z" fill="#1b0d0a"/><path d="M584 410Q578 366 600 362Q622 366 616 410Z" fill="#1b0d0a"/><path d="M590 404Q586 374 598 369" stroke="#fff" stroke-width="3" opacity=".4" fill="none"/></g>
+<rect id="stream" x="595" y="510" width="10" height="230" fill="#2a100a" visibility="hidden"/>
+<g id="pint"><g transform="translate(600 537)"><ellipse cx="4" cy="209" rx="54" ry="8" fill="#1b0d0a" opacity=".5"/><path d="M-55 0H55L41 205H-41Z" fill="#ffe9c0" opacity=".25"/>
+<g id="candle" transform="translate(-50 -58)"><rect x="43" y="0" width="14" height="80" fill="#fff3dc"/><path d="M43 14L57 4V18L43 28ZM43 40L57 30V44L43 54ZM43 66L57 56V70L43 80Z" fill="#a3151c"/><path d="M50 0V-10" stroke="#1b0d0a" stroke-width="3"/><g id="flame"><circle cx="50" cy="-24" r="46" fill="#ffd37a" opacity=".2"/><path d="M50-48Q66-24 60-14Q50-4 40-14Q34-24 50-48Z" fill="#f59a23"/><path d="M50-32Q57-20 54-13Q50-8 46-13Q43-20 50-32Z" fill="#fff3b8"/></g></g>
+<g clip-path="url(#glass)"><g id="beer" transform="translate(0 210)"><rect x="-60" width="120" height="260" fill="url(#stout)"/><rect x="-60" width="120" height="32" fill="#f7dfae"/><rect x="-60" y="28" width="120" height="8" fill="#b98250"/></g></g>
+<path d="M-42 16L-32 190" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/><path d="M-55 0H55L41 205H-41Z" fill="none" stroke="#fff3dc" stroke-width="3.5"/></g></g>
+<g transform="translate(834 704)"><ellipse cx="4" cy="43" rx="42" ry="7" fill="#1b0d0a" opacity=".5"/><circle r="41" fill="#fff3dc"/><path d="M12-39A41 41 0 1 1-30 28A44 44 0 0 0 12-39" fill="#e2c9a0" transform="rotate(200)"/><path d="M-26-31Q-5 0-26 31M26-31Q5 0 26 31" fill="none" stroke="#b3161e" stroke-width="3"/><path d="M-26-31Q-5 0-26 31M26-31Q5 0 26 31" fill="none" stroke="#b3161e" stroke-width="11" stroke-dasharray="2 6"/><g transform="rotate(10)"><path d="M0-98L25-34Q0-24-25-34Z" fill="#a3151c"/><path d="M0-98L25-34Q16-30 8-29Z" fill="#6f0b12"/><path d="M-9-74L12-66M-16-54L19-44" stroke="#f0bb4d" stroke-width="6"/><circle cy="-99" r="8" fill="#f0bb4d"/></g></g>
+<g id="fx" pointer-events="none"></g>
+</svg>
+<button id="go">Hold to pour</button>
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,svg=$('s'),go=$('go');
+// scenery: bunting, shelves, pennant
+let f='<path d="M-2000 6Q-1700 60-1400 6T-800 6T-200 6T400 6T1000 6T1600 6T2200 6T2800 6" fill="none" stroke="#fff3dc" stroke-width="0"/>';
+for(let x=-1180;x<2400;x+=50){const y=x=>18+22*Math.sin(((x+1200)%600+600)%600/600*Math.PI),a=y(x),b=y(x+50);f+=`<path d="M${x} ${a}L${x+50} ${b}" stroke="#fff3dc" stroke-width="3"/><path d="M${x+5} ${a}L${x+45} ${b}L${x+25} ${(a+b)/2+44}Z" fill="${['#f0bb4d','#fff3dc','#4d070c'][(x+1200)/50%3|0]}"/>`}
+$('flags').innerHTML=f;
+const bot=(x,y,h,c,l)=>`<g transform="translate(${x} ${y})"><path d="M-9 ${-h}H9V${-h+38}Q21 ${-h+50} 21 ${-h+68}V0H-21V${-h+68}Q-21 ${-h+50}-9 ${-h+38}Z" fill="${c}"/><path d="M4 ${-h}H9V${-h+38}Q21 ${-h+50} 21 ${-h+68}V0H9V${-h+60}Q4 ${-h+50} 4 ${-h+38}Z" opacity=".28"/><rect x="-21" y="${-h*.48}" width="42" height="${h*.3}" fill="${l}"/><rect x="-10" y="${-h-8}" width="20" height="14" rx="2" fill="#1b0d0a"/></g>`;
+const cols=['#c4701e','#1f5136','#e3a438','#5b2413','#d9d3bd','#8a3a14'];let s='';
+for(const [x0,y] of [[-700,330],[-700,600],[-150,330],[-150,600],[930,600],[1500,330],[1500,600]]){s+=`<rect x="${x0}" y="${y+14}" width="430" height="14" fill="#4d070c" opacity=".6"/><rect x="${x0}" y="${y}" width="430" height="16" fill="#6b3018"/><rect x="${x0}" y="${y}" width="430" height="4" fill="#c27a3c"/>`;for(let i=0;i<7;i++)s+=bot(x0+48+i*56,y,[150,172,134,160,142,166][(i+y/30)%6|0],cols[(i*5+y/30+(x0>0))%6|0],i%2?'#fff3dc':'#f0bb4d')}
+s+='<g transform="translate(950 160) rotate(6)"><path d="M8 10L338 96L8 178Z" fill="#4d070c" opacity=".5"/><path d="M0 0L332 84L0 168Z" fill="#f0bb4d"/><path d="M0 0H20V168H0Z" fill="#fff3dc"/><text class="t" x="128" y="99" font-size="42" style="fill:#a3151c">Go Niners</text></g>';
+$('scene').innerHTML=s;
+function fit(){const r=svg.getBoundingClientRect(),k=Math.min(r.width/580,r.height/910),w=r.width/k,h=r.height/k;svg.setAttribute('viewBox',`${600-w/2} ${Math.min(0,(910-h)*.45)} ${w} ${h}`)}
+const ro=new ResizeObserver(fit);ro.observe(svg);
+
+let step=0,fill=0,held=false,until=0,last=0;
+const beer=()=>$('beer').setAttribute('transform',`translate(0 ${210-fill*200})`);
+const say=t=>$('live').textContent=t,label=(t,wait)=>{go.textContent=t;if(wait){go.disabled=true;setTimeout(()=>{go.disabled=false;go.focus({preventScroll:true})},calm?100:wait)}};
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(step)return;
+ const on=held||now<until;if(on)fill=Math.min(1,fill+dt/3.2);beer();
+ $('handle').style.transform=on?'rotate(-24deg)':'';$('stream').setAttribute('visibility',on?'visible':'hidden');$('stream').setAttribute('height',Math.max(4,232-fill*200));
+ if(!held&&fill>0)go.textContent=fill>.6?'Almost there, hold to pour':'Keep holding to pour';
+ if(fill>=1){step=1;held=false;$('handle').style.transform='';$('stream').setAttribute('visibility','hidden');$('pint').style.transform='translateX(-160px)';$('ask').classList.remove('on');$('l0').classList.add('on');$('candle').classList.add('on');say('Happy birthday!');label('Light the candle',1100);return}
+ requestAnimationFrame(tick)}
+const press=()=>{if(!step){held=true;until=performance.now()+450}};
+go.addEventListener('pointerdown',press);for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>held=false);
+go.addEventListener('contextmenu',e=>e.preventDefault());
+go.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter')press()});go.addEventListener('keyup',()=>held=false);
+go.onclick=()=>{
+ if(step==0)until=performance.now()+450;
+ else if(step==1){step=2;$('flame').classList.add('on');$('l1').classList.add('on');say('Wishing you the best this year,');label('Make a wish, blow it out',900)}
+ else if(step==2){step=3;$('flame').classList.remove('on');$('l2').classList.add('on');say('and you’re gonna kill it as head bartender.');party();label('Pour another',2600)}
+ else reset()};
+const dart='<path d="M0 0L16 16" stroke="#e8e2d4" stroke-width="4"/><path d="M14 14L34 34" stroke="#3a170d" stroke-width="9" stroke-linecap="round"/><path d="M34 34L52 52" stroke="#1b0d0a" stroke-width="4"/><path d="M42 42L45 27L60 42L63 63L42 60L27 45Z" fill="#fff3dc" stroke="#a3151c" stroke-width="3"/>';
+function party(){const C=['#f0bb4d','#fff3dc','#ff5a3c','#ffd37a'];let h='<g id="dart" transform="translate(537 350) scale(.7)"><g>'+dart+'</g></g>';
+ if(!calm){h+='<circle class="sm" cx="440" cy="462" r="7" fill="#fff3dc" opacity="0"/><circle class="sm" cx="440" cy="462" r="10" fill="#fff3dc" opacity="0"/>';
+ for(let i=0;i<90;i++)h+=`<rect class="c" x="-6" y="-9" width="12" height="18" rx="${i%3?1:6}" fill="${C[i%4]}" opacity="0"/>`}
+ $('fx').innerHTML=h;
+ if(calm)return $('tag').classList.add('on');
+ document.querySelectorAll('.sm').forEach((e,i)=>e.animate([{opacity:.6,transform:'none'},{opacity:0,transform:`translate(${i?24:-16}px,-110px)`}],{duration:1500,delay:i*200}));
+ document.querySelectorAll('.c').forEach(e=>{const a=-Math.PI/2+(Math.random()-.5)*2.4,v=260+Math.random()*420,x=440+Math.cos(a)*v,y=480+Math.sin(a)*v,r=Math.random()*900;
+  e.animate([{transform:'translate(440px,480px)',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${x}px,${y}px) rotate(${r/2}deg)`,opacity:1,offset:.3,easing:'ease-in'},{transform:`translate(${x+(Math.random()-.5)*160}px,${y+900}px) rotate(${r}deg)`,opacity:1}],{duration:3000+Math.random()*1400})});
+ const d=$('dart').firstChild;d.animate([{transform:'translate(300px,500px) scale(3)',opacity:0},{transform:'translate(300px,500px) scale(3)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:1200});setTimeout(()=>{if(step==3)$('tag').classList.add('on')},1180)}
+function reset(){step=0;fill=0;held=false;until=0;for(const i of ['l0','l1','l2','candle','flame','tag'])$(i).classList.remove('on');$('ask').classList.add('on');$('pint').style.transform='';$('fx').innerHTML='';beer();say('');go.textContent='Hold to pour';requestAnimationFrame(tick)}
+const hot=window.claude?.hot;hot?.snapshot(()=>({step,fill}));
+function start(d){fill=+d?.fill||0;const n=+d?.step||0;if(n){fill=1;beer();step=n;$('ask').classList.remove('on');$('pint').style.transform='translateX(-160px)';$('candle').classList.add('on');for(let i=0;i<n;i++)$('l'+i).classList.add('on');if(n==2)$('flame').classList.add('on');if(n==3)party();go.textContent=['','Light the candle','Make a wish, blow it out','Pour another'][n]}else requestAnimationFrame(tick)}
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
